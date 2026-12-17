@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="의료기기 1등급 수입신고 자가작성 워크스페이스 시안 — 상태 진단, 근거자료 4종, 자동 견적, 영문 요청서·치수표·신고서 초안">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F3EE">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1113">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B6B57'/%3E%3Cpath d='M16 8.5v15M8.5 16h15' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>1등급 신고머신 (시안)</title>
+<style>
+:root{
+  --paper:#F4F3EE; --card:#FFFFFF; --card2:#FBFAF6;
+  --ink:#131A1C; --ink2:#4C585C; --ink3:#7E898D;
+  --line:#E2DFD5; --line2:#EDEAE2;
+  --accent:#0B6B57; --accent-ink:#0A5E4C; --accent-soft:#E4F1EC;
+  --ok:#0B6B57; --ok-soft:#E4F1EC;
+  --warn:#8E5C00; --warn-soft:#FAEEDA;
+  --danger:#A3202A; --danger-soft:#FAE8E9;
+  --shadow:0 1px 2px rgba(19,26,28,.05), 0 10px 28px -20px rgba(19,26,28,.35);
+  --r:14px;
+  --sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0B1113; --card:#131A1D; --card2:#101719;
+    --ink:#E9EEEC; --ink2:#A9B5B2; --ink3:#7B8785;
+    --line:#253033; --line2:#1B2427;
+    --accent:#4FD0B2; --accent-ink:#6FE0C6; --accent-soft:#102924;
+    --ok:#4FD0B2; --ok-soft:#102924;
+    --warn:#E2A952; --warn-soft:#2A2418;
+    --danger:#E97C82; --danger-soft:#2A191B;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -22px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:14px; line-height:1.6; word-break:keep-all;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(11,107,87,.06), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(19,26,28,.018) 31px 32px);
+}
+@media (prefers-color-scheme: dark){
+  body::before{
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(79,208,178,.07), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(255,255,255,.012) 31px 32px);
+  }
+}
+.wrap{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:0 16px}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ── header ── */
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 0 14px}
+.brand{display:flex; align-items:center; gap:11px; min-width:0}
+.mark{width:34px; height:34px; flex:0 0 34px; color:var(--accent); display:grid; place-items:center;
+  border:1px solid var(--line); border-radius:10px; background:var(--card)}
+.mark svg{width:22px; height:22px}
+.brand-name{font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1.2}
+.brand-sub{font-size:10.5px; color:var(--ink3); letter-spacing:.01em; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.bs-full{display:none}
+.bs-short{display:inline}
+@media (min-width:640px){ .bs-full{display:inline} .bs-short{display:none} }
+.top-right{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+.chip{display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:6px;
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap}
+.chip.sample{color:var(--warn); background:var(--warn-soft); border:1px solid color-mix(in srgb, var(--warn) 24%, transparent)}
+.chip.count{color:var(--accent-ink); background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 22%, transparent)}
+.top-meta{display:none; font-size:10px; letter-spacing:.12em; color:var(--ink3)}
+
+/* ── step bar ── */
+.steps{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:4px 0 18px;
+  padding:6px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow)}
+.stepbtn{appearance:none; border:0; background:transparent; color:var(--ink3); cursor:pointer; white-space:nowrap;
+  display:flex; align-items:center; gap:6px; padding:9px 6px; border-radius:8px; font-family:var(--sans);
+  font-size:11.5px; font-weight:600; letter-spacing:-.01em; min-height:44px; text-align:left; transition:background .18s, color .18s}
+.stepbtn .num{font-family:var(--mono); font-size:10px; letter-spacing:.02em; padding:1px 4px; border-radius:4px;
+  border:1px solid var(--line); color:inherit; flex:0 0 auto}
+.stepbtn[aria-current="true"]{background:var(--accent-soft); color:var(--accent-ink)}
+.stepbtn[aria-current="true"] .num{border-color:color-mix(in srgb, var(--accent) 40%, transparent)}
+.stepbtn.done{color:var(--ink2)}
+.stepbtn.done .num{color:var(--accent-ink); border-color:color-mix(in srgb, var(--accent) 30%, transparent)}
+.stepbtn:hover{background:var(--card2)}
+.stepbtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ── shared ── */
+section.step{display:none}
+section.step.on{display:block; animation:rise .3s cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.eyebrow{font-family:var(--mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3)}
+.eyebrow b{color:var(--accent-ink); font-weight:600}
+h1{font-size:25px; line-height:1.28; letter-spacing:-.028em; font-weight:800; margin:8px 0 8px}
+.lede{color:var(--ink2); font-size:13.5px; margin:0 0 18px; max-width:46ch}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+.sechead{display:flex; align-items:baseline; gap:9px; margin:22px 0 10px}
+.sechead .sidx{font-family:var(--mono); font-size:10.5px; color:var(--accent-ink); border:1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background:var(--accent-soft); border-radius:5px; padding:2px 6px; letter-spacing:.06em}
+.sechead h2{font-size:14.5px; font-weight:700; letter-spacing:-.01em; margin:0}
+.sechead .hint{margin-left:auto; font-size:11.5px; color:var(--ink3)}
+
+/* ── STEP 1 ── */
+.s1{display:block}
+.intro-note{margin-top:20px; padding:13px 14px; border:1px dashed var(--line); border-radius:12px;
+  color:var(--ink3); font-size:11.5px; line-height:1.65; background:var(--card2)}
+.intro-note b{color:var(--ink2); font-weight:600}
+.dgns{display:flex; flex-direction:column; gap:9px}
+.dgn{appearance:none; text-align:left; cursor:pointer; width:100%; display:flex; align-items:center; gap:12px;
+  padding:15px 14px; border:1px solid var(--line); border-radius:13px; background:var(--card); color:var(--ink);
+  font-family:var(--sans); box-shadow:var(--shadow); transition:transform .16s, border-color .16s, background .16s}
+.dgn:hover{border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); transform:translateX(2px)}
+.dgn:active{transform:scale(.995)}
+.dgn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.dgn .dgn-n{font-family:var(--mono); font-size:11px; color:var(--ink3); width:22px; flex:0 0 22px; padding-top:2px}
+.dgn .dgn-body{min-width:0; display:flex; flex-direction:column; gap:3px}
+.dgn .dgn-t{font-size:14.5px; font-weight:700; letter-spacing:-.015em}
+.dgn .dgn-s{font-size:12px; color:var(--ink2)}
+.dgn .dgn-go{margin-left:auto; color:var(--ink3); flex:0 0 auto; font-size:16px}
+.dgn[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.dgn[aria-pressed="true"] .dgn-go{color:var(--accent-ink)}
+
+/* ── STEP 2 ── */
+.diagbar{position:relative; display:flex; gap:11px; padding:13px 14px; margin-bottom:4px;
+  border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius:12px;
+  background:linear-gradient(180deg, var(--accent-soft), var(--card)); overflow:hidden}
+.diagbar::after{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent)}
+.diagbar[hidden]{display:none}
+.diagbar .db-icon{flex:0 0 18px; color:var(--accent-ink); padding-top:2px}
+.diagbar .db-main{min-width:0; flex:1}
+.diagbar .db-k{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--accent-ink); text-transform:uppercase}
+.diagbar .db-t{font-size:13.5px; font-weight:700; margin-top:2px}
+.diagbar .db-w{font-size:12px; color:var(--ink2); margin-top:3px}
+.diagbar .db-re{margin-top:8px; display:flex; flex-wrap:wrap; gap:5px}
+.diagbar .db-re span{font-size:11px; padding:3px 7px; border-radius:5px; background:var(--card);
+  border:1px solid var(--line); color:var(--ink2)}
+.diagbar .db-again{align-self:flex-start; flex:0 0 auto; font-size:11.5px; color:var(--accent-ink);
+  background:none; border:0; border-bottom:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  padding:0 0 1px; cursor:pointer; font-family:var(--sans)}
+
+.srcs{display:grid; gap:9px}
+.src{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:13px; box-shadow:var(--shadow)}
+.src.need{border-color:color-mix(in srgb, var(--warn) 32%, var(--line))}
+.src-h{display:flex; align-items:flex-start; gap:9px}
+.src-n{font-family:var(--mono); font-size:10.5px; color:var(--ink3); padding-top:3px; flex:0 0 16px}
+.src-t{flex:1; min-width:0}
+.src-t .n{font-size:13.5px; font-weight:700; letter-spacing:-.01em}
+.src-t .d{font-size:11.5px; color:var(--ink2); margin-top:2px}
+.seg{display:flex; gap:3px; padding:3px; border-radius:9px; background:var(--card2); border:1px solid var(--line); width:100%}
+.segbtn{appearance:none; border:0; background:transparent; color:var(--ink3); font-family:var(--sans); flex:1;
+  font-size:11.5px; font-weight:600; padding:7px 6px; border-radius:6px; min-height:32px; cursor:pointer; white-space:nowrap;
+  transition:background .15s, color .15s}
+.segbtn[aria-pressed="true"]{background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.src.have .segbtn[aria-pressed="true"]{color:var(--ok)}
+.src.need .segbtn[aria-pressed="true"]{color:var(--warn)}
+.segbtn:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+.seg{margin-top:9px}
+.src-b{margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)}
+.att{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.attbtn{display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:8px; cursor:pointer;
+  border:1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); color:var(--accent-ink); background:var(--accent-soft);
+  font-size:11.5px; font-weight:600; min-height:36px}
+.attbtn:hover{background:color-mix(in srgb, var(--accent) 14%, var(--card))}
+.attname{font-size:11.5px; color:var(--ink2); display:inline-flex; align-items:center; gap:6px; min-width:0}
+.attname .fn{font-family:var(--mono); font-size:11px; color:var(--ink); max-width:190px; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap}
+.attnote{font-size:11px; color:var(--ink3); margin-top:7px; line-height:1.55}
+.attnote.req{color:var(--warn)}
+.xbtn{appearance:none; border:0; background:none; color:var(--ink3); cursor:pointer; font-size:14px; padding:2px 4px; line-height:1}
+
+.mfrs{display:grid; gap:8px}
+.mfr{display:flex; text-align:left; align-items:center; gap:11px; padding:12px 13px; border:1px solid var(--line); border-radius:12px;
+  background:var(--card); cursor:pointer; transition:border-color .16s, background .16s}
+.mfr:hover{border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+.mfr[aria-checked="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.mfr .dot{width:16px; height:16px; flex:0 0 16px; border-radius:50%; border:1.5px solid var(--ink3); position:relative}
+.mfr[aria-checked="true"] .dot{border-color:var(--accent-ink)}
+.mfr[aria-checked="true"] .dot::after{content:""; position:absolute; inset:3px; border-radius:50%; background:var(--accent-ink)}
+.mfr .mt{flex:1; min-width:0}
+.mfr .mt .n{display:block; font-size:13px; font-weight:600}
+.mfr .mt .d{display:block; font-size:11px; color:var(--ink2); margin-top:1px; line-height:1.45}
+.mfr .mp{font-family:var(--mono); font-size:12px; color:var(--ink); flex:0 0 auto}
+
+.mods{display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.mod{display:flex; text-align:left; align-items:center; gap:11px; padding:12px 13px; background:var(--card); cursor:pointer;
+  transition:background .15s}
+.mod:hover{background:var(--card2)}
+.mod .box{width:18px; height:18px; flex:0 0 18px; border-radius:5px; border:1.5px solid var(--ink3);
+  display:grid; place-items:center; color:transparent; font-size:11px; font-weight:800}
+.mod[aria-checked="true"] .box{background:var(--accent); border-color:var(--accent); color:var(--card)}
+@media (prefers-color-scheme: dark){ .mod[aria-checked="true"] .box{color:#0B1113} }
+.mod .mt{flex:1; min-width:0}
+.mod .mt .n{font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.mod .mt .d{font-size:11px; color:var(--ink2); margin-top:1px}
+.mod .tag{font-family:var(--mono); font-size:8.5px; letter-spacing:.08em; padding:2px 5px; border-radius:4px;
+  background:var(--accent-soft); color:var(--accent-ink); border:1px solid color-mix(in srgb, var(--accent) 24%, transparent)}
+.mod .mp{font-family:var(--mono); font-size:12px; color:var(--ink); flex:0 0 auto; padding-left:6px}
+
+.law{display:flex; gap:11px; padding:13px 14px; border-radius:12px; background:var(--card2);
+  border:1px solid var(--line); border-left:3px solid color-mix(in srgb, var(--accent) 55%, var(--line)); margin-top:16px}
+.law .li{flex:0 0 18px; color:var(--accent-ink); padding-top:1px}
+.law .lk{font-family:var(--mono); font-size:9.5px; letter-spacing:.13em; color:var(--accent-ink); text-transform:uppercase}
+.law p{margin:4px 0 0; font-size:11.5px; color:var(--ink2); line-height:1.65}
+.law b{color:var(--ink); font-weight:600}
+
+/* quote */
+.quote{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden}
+.qh{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--card2)}
+.qh .qt{font-size:12.5px; font-weight:700; letter-spacing:.01em}
+.qh .live{margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-family:var(--mono);
+  font-size:9px; letter-spacing:.1em; color:var(--ok)}
+.qh .live i{width:5px; height:5px; border-radius:50%; background:currentColor; animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:.25} 50%{opacity:1}}
+.qb{padding:6px 14px 14px}
+.qlines{display:flex; flex-direction:column}
+.qrow{display:flex; align-items:baseline; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line2); font-size:12.5px}
+.qrow:last-child{border-bottom:0}
+.qrow .ql{flex:1; min-width:0; color:var(--ink2)}
+.qrow .ql .sub{display:block; font-size:10.5px; color:var(--ink3); margin-top:1px}
+.qrow .qa{font-family:var(--mono); font-size:12.5px; color:var(--ink); flex:0 0 auto}
+.qrow.zero .qa{color:var(--ink3)}
+.qempty{font-size:11.5px; color:var(--ink3); padding:9px 0 4px}
+.qsum{margin-top:10px; padding-top:11px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:5px}
+.qsr{display:flex; justify-content:space-between; font-size:12px; color:var(--ink2)}
+.qsr .v{font-family:var(--mono); color:var(--ink)}
+.qtot{display:flex; align-items:baseline; justify-content:space-between; margin-top:8px; padding-top:10px; border-top:3px double var(--line)}
+.qtot .k{font-size:12.5px; font-weight:700}
+.qtot .v{font-family:var(--mono); font-size:22px; font-weight:600; letter-spacing:-.02em; color:var(--accent-ink)}
+.qtot .v small{font-size:12px; font-weight:400; margin-left:2px}
+.qnote{font-size:10.5px; color:var(--ink3); line-height:1.6; margin-top:10px; padding-top:9px; border-top:1px dashed var(--line2)}
+.qacts{display:flex; flex-direction:column; gap:7px; padding:0 14px 14px}
+.btn{appearance:none; font-family:var(--sans); font-size:13px; font-weight:700; border-radius:10px; cursor:pointer;
+  min-height:46px; padding:12px 16px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  transition:background .16s, transform .1s, border-color .16s; border:1px solid transparent}
+.btn:active{transform:scale(.99)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.btn.pri{background:var(--accent); color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.12)}
+@media (prefers-color-scheme: dark){ .btn.pri{color:#08100E} }
+.btn.pri:hover{background:var(--accent-ink)}
+.btn.gho{background:transparent; border-color:var(--line); color:var(--ink)}
+.btn.gho:hover{background:var(--card2); border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+.btn.sm{min-height:38px; padding:8px 12px; font-size:12px; border-radius:9px; font-weight:600}
+.btn[disabled]{opacity:.5; pointer-events:none}
+
+/* ── STEP 3 ── */
+.phead{display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+.phead .pt{flex:1; min-width:0}
+.phead .pt h1{margin-bottom:4px}
+.prod{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11.5px; color:var(--ink2)}
+.prod .pv{font-family:var(--mono); font-size:11px; color:var(--ink); background:var(--card); border:1px solid var(--line);
+  padding:2px 7px; border-radius:5px}
+.tabs{display:flex; flex-wrap:wrap; gap:4px; padding:4px; background:var(--card); border:1px solid var(--line);
+  border-radius:11px; box-shadow:var(--shadow)}
+.tab{appearance:none; border:0; background:transparent; color:var(--ink3); font-family:var(--sans); font-size:11.5px;
+  font-weight:600; padding:8px 9px; border-radius:8px; cursor:pointer; white-space:nowrap; min-height:40px; flex:1 1 auto; letter-spacing:-.01em}
+.tab[aria-selected="true"]{background:var(--accent-soft); color:var(--accent-ink)}
+.tab:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+.panes{margin-top:12px}
+.pane{display:none}
+.pane.on{display:block; animation:rise .24s ease}
+.doc{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden}
+.doc-h{display:flex; align-items:center; gap:9px; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--card2)}
+.doc-h .dt{font-size:12.5px; font-weight:700}
+.doc-h .dm{margin-left:auto; font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; color:var(--ink3); text-transform:uppercase}
+.mail{padding:14px; font-family:var(--mono); font-size:11.5px; line-height:1.75; white-space:pre-wrap; word-break:break-word;
+  color:var(--ink2); max-height:none}
+.mail b{color:var(--ink); font-weight:600}
+.doc-f{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--line); background:var(--card2); flex-wrap:wrap}
+.doc-f .btn{flex:1 1 auto}
+
+.dims{padding:14px}
+.dimcap{display:flex; align-items:center; gap:7px; font-size:11px; color:var(--ink3); margin-bottom:10px}
+.dimcap .mono{color:var(--ink2)}
+.schem{width:100%; max-width:540px; height:auto; display:block; margin:0 auto 6px; color:var(--ink)}
+.schem .s-main{fill:none; stroke:currentColor; stroke-width:1.3; stroke-linejoin:round}
+.schem .s-fill{fill:var(--accent-soft); stroke:currentColor; stroke-width:1.3}
+.schem .s-lead{fill:none; stroke:currentColor; stroke-width:.7; stroke-dasharray:2 3; opacity:.55}
+.schem .s-cir{fill:var(--card); stroke:currentColor; stroke-width:1}
+.schem .s-txt{font-family:var(--mono); font-size:8px; fill:var(--ink2); text-anchor:middle}
+.schem .s-dim{fill:none; stroke:var(--accent); stroke-width:.9}
+.schem .s-dimt{font-family:var(--mono); font-size:8.5px; fill:var(--accent-ink); text-anchor:middle}
+.tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:12px; border:1px solid var(--line); border-radius:10px}
+table{width:100%; border-collapse:collapse; font-size:11px}
+.tblcap{font-size:11px; color:var(--ink3); margin:16px 2px 6px}
+.tblcap:first-of-type{margin-top:2px}
+thead th{background:var(--card2); text-align:left; font-size:10px; font-weight:600; color:var(--ink2);
+  padding:7px 6px; border-bottom:1px solid var(--line); letter-spacing:.01em}
+tbody td{padding:7px 6px; border-bottom:1px solid var(--line2); color:var(--ink); vertical-align:top}
+td .sub{display:block; font-family:var(--mono); font-size:9.5px; color:var(--ink3); margin-top:2px; letter-spacing:-.02em}
+tbody tr:last-child td{border-bottom:0}
+tbody td.num{font-family:var(--mono); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+tbody th{text-align:left; font-weight:500; color:var(--ink2); padding:7px 6px; border-bottom:1px solid var(--line2); font-size:11px}
+.pill{display:inline-block; font-size:10px; padding:2px 6px; border-radius:4px; border:1px solid var(--line); color:var(--ink2); white-space:nowrap}
+.pill.y{color:var(--ok); background:var(--ok-soft); border-color:color-mix(in srgb, var(--ok) 28%, transparent)}
+.pill.n{color:var(--ink3); background:var(--card2)}
+
+.review{padding:14px}
+.revsum{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px}
+.revsum .rs{font-size:11.5px; color:var(--ink2)}
+.revsum .rs b{font-family:var(--mono); color:var(--ink)}
+.scorebar{display:flex; height:6px; border-radius:3px; overflow:hidden; margin:10px 0 14px; background:var(--line2)}
+.scorebar i{display:block; height:100%}
+.scorebar .so{background:var(--ok)} .scorebar .sw{background:var(--warn)} .scorebar .sd{background:var(--danger)}
+.dlist{display:grid; gap:0; border-top:1px solid var(--line2)}
+.ditem{display:flex; gap:10px; padding:11px 0; border-bottom:1px solid var(--line2); align-items:flex-start}
+.ditem:last-child{border-bottom:0}
+.ditem .dn{font-family:var(--mono); font-size:10px; color:var(--ink3); padding-top:3px; flex:0 0 16px}
+.ditem .dmain{flex:1; min-width:0}
+.ditem .dk{font-size:10.5px; color:var(--ink3); letter-spacing:.02em}
+.ditem .dv{font-size:12.5px; font-weight:600; margin-top:1px; word-break:keep-all}
+.ditem .dc{font-size:11px; color:var(--ink2); margin-top:3px; line-height:1.55}
+.stamp{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; padding:4px 7px; border-radius:4px;
+  border:1.5px solid currentColor; font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:.06em;
+  transform:rotate(-3deg); opacity:.95; white-space:nowrap; margin-top:2px}
+.stamp.ok{color:var(--ok); background:var(--ok-soft)}
+.stamp.warn{color:var(--warn); background:var(--warn-soft)}
+.stamp.bad{color:var(--danger); background:var(--danger-soft)}
+@keyframes stampIn{0%{transform:rotate(-3deg) scale(1.6); opacity:0} 60%{transform:rotate(-3deg) scale(.94); opacity:1} 100%{transform:rotate(-3deg) scale(1)}}
+.stamp.in{animation:stampIn .34s cubic-bezier(.2,.8,.3,1) both}
+
+.guide{list-style:none; margin:0; padding:0; counter-reset:g}
+.guide li{display:flex; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line2); font-size:12px; color:var(--ink2); line-height:1.6}
+.guide li:last-child{border-bottom:0}
+.guide li::before{counter-increment:g; content:counter(g); font-family:var(--mono); font-size:10px; color:var(--accent-ink);
+  flex:0 0 18px; height:18px; border-radius:5px; background:var(--accent-soft); display:grid; place-items:center; margin-top:1px}
+.guide b{color:var(--ink); font-weight:600}
+.guide code{font-family:var(--mono); font-size:11px; color:var(--ink); background:var(--card2); padding:1px 5px;
+  border-radius:4px; border:1px solid var(--line)}
+.secttl{font-size:12px; font-weight:700; color:var(--ink); margin:0 0 2px; display:flex; align-items:center; gap:7px}
+.secttl .mono{font-size:9.5px; color:var(--ink3); letter-spacing:.1em; font-weight:400}
+
+/* toast */
+.toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translate(-50%, 14px);
+  background:var(--ink); color:var(--paper); padding:10px 15px; border-radius:10px; font-size:12.5px; font-weight:600;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+  z-index:50; max-width:calc(100% - 32px); text-align:center}
+.toast.on{opacity:1; transform:translate(-50%, 0)}
+
+.foot{margin:24px 0 0; padding-top:14px; border-top:1px solid var(--line); font-size:10.5px; color:var(--ink3);
+  line-height:1.7; display:flex; flex-direction:column; gap:3px}
+.foot .mono{font-size:9.5px; letter-spacing:.08em}
+
+/* ── wide ── */
+@media (min-width:760px){
+  .wrap{padding:0 28px}
+  .top{padding:26px 0 18px}
+  .mark{width:40px;height:40px;flex:0 0 40px} .mark svg{width:26px;height:26px}
+  .brand-name{font-size:19px} .brand-sub{font-size:12px}
+  .top-meta{display:inline}
+  .steps{gap:8px; padding:7px; margin-bottom:24px}
+  .stepbtn{font-size:13.5px; padding:10px 14px; gap:10px; justify-content:center}
+  .stepbtn .num{font-size:11.5px}
+  h1{font-size:33px; letter-spacing:-.03em; margin:10px 0 10px}
+  .lede{font-size:14.5px; margin-bottom:26px}
+  .s1{display:grid; grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr); gap:44px; align-items:start}
+  .s1 .intro{position:sticky; top:20px}
+  .dgn{padding:17px 18px}
+  .dgn .dgn-t{font-size:15px}
+  .s2{display:grid; grid-template-columns:minmax(0,1.32fr) minmax(320px,.88fr); gap:26px; align-items:start}
+  .s2 .qcol{position:sticky; top:20px}
+  .qcol .quote{margin-top:0}
+  .srcs{grid-template-columns:1fr 1fr}
+  .src{padding:15px}
+  .qacts{flex-direction:row}
+  .qacts .btn{flex:1}
+  .qtot .v{font-size:25px}
+  .mail{font-size:12px; padding:18px}
+  .dims{padding:18px}
+  .schem{margin-bottom:10px}
+  .review{padding:18px}
+  .tab{font-size:13px; padding:9px 16px}
+  .ditem{padding:13px 0}
+  .ditem .dv{font-size:13px}
+  .ditem .dc{font-size:11.5px}
+  .doc-h{padding:13px 18px} .doc-f{padding:13px 18px}
+  .foot{font-size:11px}
+}
+@media (min-width:1000px){
+  .srcs{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28"><rect x="1.3" y="1.3" width="25.4" height="25.4" rx="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 8.2v11.6M8.2 14h11.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+      </span>
+      <div class="brand-text">
+        <div class="brand-name">1등급 신고머신</div>
+        <div class="brand-sub"><span class="bs-full">의료기기 1등급 수입신고 · 자가작성 워크스페이스</span><span class="bs-short">의료기기 1등급 신고 자가작성 툴</span></div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip sample">시안 SAMPLE</span>
+      <span class="top-meta mono">CLASS&nbsp;1 · MFDS</span>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="진행 단계">
+    <button class="stepbtn" data-go="1" aria-current="true"><span class="num">01</span><span>진단</span></button>
+    <button class="stepbtn" data-go="2"><span class="num">02</span><span>자료·견적</span></button>
+    <button class="stepbtn" data-go="3"><span class="num">03</span><span>결과물</span></button>
+  </nav>
+
+  <main>
+    <!-- ══════════ STEP 1 ══════════ -->
+    <section class="step on" id="step1" aria-labelledby="h1-1">
+      <div class="s1">
+        <div class="intro">
+          <div class="eyebrow"><b>STEP 01</b> / DIAGNOSIS</div>
+          <h1 id="h1-1">지금 어디까지<br>준비하셨나요?</h1>
+          <p class="lede">12개 메뉴를 고르실 필요 없어요. 한 가지만 눌러 주시면 필요한 모듈과 예상 비용을 바로 뽑아 드립니다.</p>
+          <div class="intro-note">
+            <b>5초 진단 · 1개 선택</b><br>
+            응답은 이 기기의 브라우저에만 저장되고, 실제 신고 자료는 어디로도 전송되지 않습니다.
+          </div>
+        </div>
+        <div class="dgns" id="dgns"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ STEP 2 ══════════ -->
+    <section class="step" id="step2" aria-labelledby="h1-2">
+      <div class="s2">
+        <div>
+          <div class="eyebrow"><b>STEP 02</b> / EVIDENCE &amp; QUOTE</div>
+          <h1 id="h1-2">근거자료 4칸만<br>확인하면 견적이 끝나요</h1>
+          <p class="lede">제조소에서 받아야 하는 건 결국 네 가지예요. 보유한 것과 없는 것만 표시해 주세요.</p>
+
+          <div class="diagbar" id="diagbar" hidden>
+            <span class="db-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.6" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2l2 2 4-4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="db-main">
+              <div class="db-k">진단 결과</div>
+              <div class="db-t" id="db-t"></div>
+              <div class="db-w" id="db-w"></div>
+              <div class="db-re" id="db-re"></div>
+            </div>
+            <button class="db-again" id="db-again" type="button">다시 진단</button>
+          </div>
+
+          <div class="sechead"><span class="sidx">A</span><h2>근거자료</h2><span class="hint">4종</span></div>
+          <div class="srcs" id="srcs"></div>
+
+          <div class="sechead"><span class="sidx">B</span><h2>해외 제조소 대응</h2><span class="hint">자료가 없을 때</span></div>
+          <div class="mfrs" id="mfrs" role="radiogroup" aria-label="해외 제조소 대응 방식"></div>
+
+          <div class="sechead"><span class="sidx">C</span><h2>필요 모듈</h2><span class="hint">직접 조정 가능</span></div>
+          <div class="mods" id="mods"></div>
+
+          <div class="law">
+            <span class="li" aria-hidden="true">
+              <svg width="16" height="17" viewBox="0 0 16 17" fill="none"><path d="M8 1.4l5.6 2.1v4.2c0 3.2-2.3 6-5.6 7.3-3.3-1.3-5.6-4.1-5.6-7.3V3.5L8 1.4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.4 8.3l1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <div class="lk">법적 경계 안내</div>
+              <p><b>1~9단계</b>(품목분류 · 자료요청 · 치수·원재료 정리 · 문서 초안 · 오류 검토 · 입력 가이드)는 <b>고객이 직접 작성하는 자가작성 도구</b>로 제공됩니다. 식약처 <b>제출 대행(전체위탁형)</b>만 제휴 행정사를 통해 진행하며, 이 화면에서 대신 접수하지 않습니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="qcol">
+          <div class="quote" id="quote" aria-label="실시간 예상 견적">
+            <div class="qh">
+              <span class="qt">예상 견적</span>
+              <span class="live"><i></i>LIVE</span>
+            </div>
+            <div class="qb">
+              <div class="qlines" id="qlines"></div>
+              <div class="qsum">
+                <div class="qsr"><span>공급가액</span><span class="v mono" id="q-supply">0원</span></div>
+                <div class="qsr"><span>부가세 (10%)</span><span class="v mono" id="q-vat">0원</span></div>
+              </div>
+              <div class="qtot"><span class="k">합계</span><span class="v mono" id="q-total">0<small>원</small></span></div>
+              <div class="qnote">
+                정부 수수료 <span class="mono">85,000원</span>과 등록면허세는 별도입니다.<br>
+                결제는 계좌이체 기준 · 본 견적은 시안용 예시입니다.
+              </div>
+            </div>
+            <div class="qacts">
+              <button class="btn gho" id="q-save" type="button">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2.4v8M4.6 7.2L8 10.6l3.4-3.4M3 13.2h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                견적서 저장
+              </button>
+              <button class="btn pri" id="go3" type="button">결과물 만들기 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ STEP 3 ══════════ -->
+    <section class="step" id="step3" aria-labelledby="h1-3">
+      <div class="phead">
+        <div class="pt">
+          <div class="eyebrow"><b>STEP 03</b> / DELIVERABLES</div>
+          <h1 id="h1-3">결과물 워크스페이스</h1>
+          <div class="prod">
+            <span class="pv">수동식 외과용 기구</span>
+            <span class="pv">Model A / B</span>
+            <span class="pv">1등급 · 신고</span>
+            <span class="chip sample" style="margin-left:2px">샘플 데이터</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="결과물 탭">
+        <button class="tab" role="tab" id="tab-1" aria-selected="true" aria-controls="pane-1" data-tab="1">영문 요청서</button>
+        <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="pane-2" data-tab="2">치수·원재료</button>
+        <button class="tab" role="tab" id="tab-3" aria-selected="false" aria-controls="pane-3" data-tab="3">서식 초안·검토</button>
+      </div>
+
+      <div class="panes">
+        <!-- pane 1 -->
+        <div class="pane on" id="pane-1" role="tabpanel" aria-labelledby="tab-1">
+          <div class="doc">
+            <div class="doc-h">
+              <span class="dt" id="mail-ttl">영문 자료요청서</span>
+              <span class="dm mono" id="mail-meta">DRAFT</span>
+            </div>
+            <div class="mail" id="mail-body"></div>
+            <div class="doc-f">
+              <button class="btn pri sm" id="mail-copy" type="button">이메일 전체 복사</button>
+              <button class="btn gho sm" id="mail-dl" type="button">.txt 저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- pane 2 -->
+        <div class="pane" id="pane-2" role="tabpanel" aria-labelledby="tab-2">
+          <div class="doc">
+            <div class="doc-h"><span class="dt">치수 · 원재료 정리표</span><span class="dm mono">SAMPLE</span></div>
+            <div class="dims">
+              <div class="dimcap"><span>측정 기준선</span><span class="mono">① &nbsp;본체 좌단(캡 제외) → ② 손잡이 우단</span></div>
+              <svg class="schem" viewBox="0 0 320 128" role="img" aria-label="수동식 외과용 기구 측정 기준선 도해">
+                <g class="s-main">
+                  <rect x="18" y="52" width="28" height="16" rx="5" class="s-fill"/>
+                  <path d="M46 60 L108 49 L108 71 Z"/>
+                  <rect x="108" y="47" width="152" height="26" rx="12"/>
+                  <path d="M126 51v18M138 49v22M150 49v22M162 49v22M174 49v22"/>
+                </g>
+                <g class="s-lead">
+                  <path d="M60 62 L60 34 L74 34"/>
+                  <path d="M178 60 L178 34 L164 34"/>
+                  <path d="M32 60 L32 86 L46 86"/>
+                </g>
+                <circle class="s-cir" cx="80" cy="34" r="7.5"/><text class="s-txt" x="80" y="36.5">1</text>
+                <circle class="s-cir" cx="158" cy="34" r="7.5"/><text class="s-txt" x="158" y="36.5">2</text>
+                <circle class="s-cir" cx="52" cy="86" r="7.5"/><text class="s-txt" x="52" y="88.5">3</text>
+                <g class="s-dim">
+                  <path d="M46 104 H266"/><path d="M46 100v8M266 100v8"/>
+                </g>
+                <text class="s-dimt" x="156" y="120">145.0 mm</text>
+              </svg>
+
+              <div class="tblcap">구성품 · 재질 · 인체 접촉 여부</div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>No.</th><th>구성품 / 규격</th><th>재질</th><th>인체 접촉</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">1</td><td>본체 (Blade)<span class="sub">145.0 mm</span></td><td>SUS 304</td><td><span class="pill y">직접 · 일시</span></td></tr>
+                    <tr><td class="num">2</td><td>손잡이 (Handle)<span class="sub">Ø 12.5 mm</span></td><td>ABS</td><td><span class="pill y">직접 · 지속</span></td></tr>
+                    <tr><td class="num">3</td><td>보호캡 (Cap)<span class="sub">Ø 14.0 mm</span></td><td>Silicone</td><td><span class="pill n">간접</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="tblcap">모델별 치수 · 중량</div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr><th>항목</th><th style="text-align:right">Model A</th><th style="text-align:right">Model B</th></tr></thead>
+                  <tbody>
+                    <tr><th>전체 길이</th><td class="num">145.0 mm</td><td class="num">168.0 mm</td></tr>
+                    <tr><th>본체 길이</th><td class="num">62.0 mm</td><td class="num">74.0 mm</td></tr>
+                    <tr><th>손잡이 지름</th><td class="num">12.5 mm</td><td class="num">14.0 mm</td></tr>
+                    <tr><th>중량</th><td class="num">38 g</td><td class="num">46 g</td></tr>
+                    <tr><th>포장 단위</th><td class="num">1 ea / box</td><td class="num">1 ea / box</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="doc-f">
+              <button class="btn gho sm" id="dims-copy" type="button">표 복사</button>
+              <button class="btn gho sm" id="dims-dl" type="button">.txt 저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- pane 3 -->
+        <div class="pane" id="pane-3" role="tabpanel" aria-labelledby="tab-3">
+          <div class="doc">
+            <div class="doc-h"><span class="dt">별지 제7호 · 의료기기 품목신고서 (초안)</span><span class="dm mono">DRAFT v0.3</span></div>
+            <div class="review">
+              <div class="revsum">
+                <span class="rs">항목 <b>9</b>개 · 적합 <b>3</b> · 확인필요 <b>4</b> · 수정필요 <b>2</b></span>
+                <button class="btn gho sm" id="recheck" type="button" style="margin-left:auto">오류 검토 다시</button>
+              </div>
+              <div class="scorebar" aria-hidden="true"><i class="so" style="width:33.4%"></i><i class="sw" style="width:44.4%"></i><i class="sd" style="width:22.2%"></i></div>
+
+              <div class="dlist" id="dlist">
+                <div class="ditem">
+                  <span class="dn mono">01</span>
+                  <div class="dmain">
+                    <div class="dk">품목명 (한글 / 영문)</div>
+                    <div class="dv">수동식 외과용 기구 / Manual Surgical Instrument</div>
+                    <div class="dc">분류번호 A61010.01(예시) 표기와 일치합니다.</div>
+                  </div>
+                  <span class="stamp ok">적합</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">02</span>
+                  <div class="dmain">
+                    <div class="dk">등급 및 등급 판정 근거</div>
+                    <div class="dv">1등급 · 비전동·비침습</div>
+                    <div class="dc">판정 사유를 한 문장으로 보강해 주세요. “전동 장치가 없고 체내 삽입 목적이 아닌 수동 기구” 형태가 좋습니다.</div>
+                  </div>
+                  <span class="stamp warn">확인필요</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">03</span>
+                  <div class="dmain">
+                    <div class="dk">제조원 (제조국 · 제조소)</div>
+                    <div class="dv">OEM Surgical Co., Ltd. · Germany</div>
+                    <div class="dc">IFU에 적힌 영문 주소와 표기가 동일한지 대조가 필요합니다.</div>
+                  </div>
+                  <span class="stamp warn">확인필요</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">04</span>
+                  <div class="dmain">
+                    <div class="dk">수입업 허가번호 · 품질책임자</div>
+                    <div class="dv">— 미입력 —</div>
+                    <div class="dc">수입업 허가증 기준으로 허가번호와 품질책임자 성명을 기입해야 접수가 됩니다.</div>
+                  </div>
+                  <span class="stamp bad">수정필요</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">05</span>
+                  <div class="dmain">
+                    <div class="dk">사용목적 (Intended Use)</div>
+                    <div class="dv">“수술 부위를 진단하고 절개한다”</div>
+                    <div class="dc">‘진단’·‘치료’ 표현은 등급 상향 검토 대상입니다. 1등급 범위 문구로 수정해 주세요.</div>
+                  </div>
+                  <span class="stamp bad">수정필요</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">06</span>
+                  <div class="dmain">
+                    <div class="dk">사용방법</div>
+                    <div class="dv">IFU 3장 절차 요약과 일치</div>
+                    <div class="dc">단계 수와 순서가 IFU와 같습니다.</div>
+                  </div>
+                  <span class="stamp ok">적합</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">07</span>
+                  <div class="dmain">
+                    <div class="dk">사용 시 주의사항</div>
+                    <div class="dv">1회용 · 재사용 금지</div>
+                    <div class="dc">멸균 상태·재사용 금지 문구를 IFU와 동일한 표현으로 맞춰 주세요.</div>
+                  </div>
+                  <span class="stamp warn">확인필요</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">08</span>
+                  <div class="dmain">
+                    <div class="dk">포장단위 · 저장방법 · 사용기한</div>
+                    <div class="dv">1 ea/box · 상온(1~30 ℃) · 제조일로부터 5년</div>
+                    <div class="dc">제조소 성적서와 일치합니다.</div>
+                  </div>
+                  <span class="stamp ok">적합</span>
+                </div>
+                <div class="ditem">
+                  <span class="dn mono">09</span>
+                  <div class="dmain">
+                    <div class="dk">첨부서류 목록</div>
+                    <div class="dv" id="draft-attach">—</div>
+                    <div class="dc" id="draft-attach-note">—</div>
+                  </div>
+                  <span class="stamp warn">확인필요</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="review" style="border-top:1px solid var(--line)">
+              <div class="secttl">전자민원 입력 가이드 <span class="mono">EMEDI</span></div>
+              <ol class="guide">
+                <li><span><b>emedi.mfds.go.kr</b> 접속 → 민원신청 → <b>의료기기</b> → 품목(신고) 선택</span></li>
+                <li><span>민원인 정보에 <b>수입업 허가번호</b>와 <b>품질책임자</b>를 입력합니다.</span></li>
+                <li><span>품목 정보에서 <code>A61010.01</code>을 검색하고, 모델 A·B를 <b>각각 한 행씩</b> 추가합니다.</span></li>
+                <li><span>별지 제7호 · IFU · 제품 사진 · 재질 자료를 첨부합니다. 파일명은 <code>품목명_자료명_날짜</code>로 통일해 주세요.</span></li>
+                <li><span>수수료 <b>85,000원</b> 결제 → <b>접수번호</b>를 저장하면 끝입니다.</span></li>
+              </ol>
+            </div>
+            <div class="doc-f">
+              <button class="btn pri sm" id="draft-dl" type="button">초안 내보내기</button>
+              <a class="btn gho sm" href="https://emedi.mfds.go.kr" target="_blank" rel="noopener">전자민원 열기 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="foot">
+    <span><b style="color:var(--ink2); font-weight:600">시안 안내</b> · 화면의 품목·수치·판정은 형님께 보여드리기 위한 예시이며 실제 신고 내용이 아닙니다.</span>
+    <span>입력한 값은 이 기기의 브라우저에만 저장됩니다 · 외부 전송 없음</span>
+    <span class="mono">CLASS 1 NOTIFICATION / SELF-AUTHORING TOOL · v0.1</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LS = "med1_";
+  function get(k, def){
+    try{ var v = localStorage.getItem(LS + k); return v === null ? def : v; }catch(e){ return def; }
+  }
+  function put(k, v){ try{ localStorage.setItem(LS + k, String(v)); }catch(e){} }
+
+  /* ── data ───────────────────────────────────────────── */
+  var SRC = [
+    { id:"ifu",   n:"사용설명서 (IFU)",        d:"사용목적 · 사용방법 · 주의사항 추출" },
+    { id:"photo", n:"제품 사진 (실물 촬영 가능)", d:"외형 설명 · 구성품 번호 · 치수 기준선" },
+    { id:"msds",  n:"원자재 정보 (MSDS 등)",     d:"인체 접촉 여부 · 재질 · 규격 정리" },
+    { id:"spec",  n:"그 외 스펙 (사양서·카탈로그)", d:"모델별 사양 · 성능 · 치수표" }
+  ];
+  var EN = {
+    ifu:{ t:"Instructions for Use (IFU) — current revision, English",
+          b:"Intended use and indications, contraindications, warnings and precautions, operating instructions, cleaning and sterilization method (if reusable), single-use statement, storage conditions and shelf life." },
+    photo:{ t:"Product photographs — overall, side and top views, with a ruler for scale",
+          b:"Please also include the component list with part numbers and a photo of the label on the unit and on the outer packaging." },
+    msds:{ t:"Material information (MSDS/SDS or material declaration)",
+          b:"For every patient-contacting component: material grade (for example SUS 304, ABS, silicone), surface treatment, and any biocompatibility statement (ISO 10993) you hold." },
+    spec:{ t:"Technical specifications — datasheet or catalogue",
+          b:"Model comparison table with dimensions (mm), weight (g), performance specifications and packaging unit." }
+  };
+  var MFR = [
+    { id:"mfr_self",   n:"직접 연락",           p:0,      d:"수입사 담당자가 제조소와 직접 소통" },
+    { id:"mfr_doc",    n:"영문 요청서만 작성",   p:20000,  d:"영문 이메일 · 체크리스트 제공" },
+    { id:"mfr_agency", n:"제조소 직접 대응",     p:100000, d:"최초 1회 + 추가 2회 회신까지 포함" }
+  ];
+  var MODULES = [
+    { id:"classify", n:"품목분류 · 등급 판정",  p:30000,  d:"분류번호 · 등급 판정 근거 정리" },
+    { id:"dims",     n:"치수 · 원재료 정리표",   p:50000,  d:"구성품 번호 · 재질 · 접촉 여부 표" },
+    { id:"draft",    n:"별지 제7호 초안",        p:90000,  d:"품목신고서 주요 항목 초안 작성" },
+    { id:"review",   n:"AI 오류 검토 리포트",    p:40000,  d:"누락 · 표현 오류 항목별 지적" },
+    { id:"guide",    n:"전자민원 입력 가이드",   p:15000,  d:"emedi 단계별 입력 안내" },
+    { id:"supp",     n:"보완 대응 패키지",       p:150000, d:"보완 요구서 분석 · 답변 초안" }
+  ];
+  var DIAG = {
+    d1:{ n:"제품만 정했어요", s:"품목분류 · 자료요청부터", mods:["classify","dims","draft","guide"], mfr:"mfr_doc",
+         src:{ifu:"need", photo:"need", msds:"need", spec:"need"},
+         w:"품목분류와 등급 판정부터 시작합니다. 제조소에 요청할 자료 4종이 모두 필요해요." },
+    d2:{ n:"1등급인 건 알아요", s:"제조소 자료요청부터", mods:["dims","draft","guide"], mfr:"mfr_agency",
+         src:{ifu:"need", photo:"need", msds:"need", spec:"need"},
+         w:"등급은 확인됐으니 제조소 자료 요청부터. 회신이 늦는 품목이라 직접 대응을 추천해요." },
+    d3:{ n:"자료는 받았는데 막막해요", s:"치수 · 원재료 · 기술문서", mods:["dims","draft","review","guide"], mfr:"mfr_doc",
+         src:{ifu:"have", photo:"have", msds:"have", spec:"have"},
+         w:"받은 자료 4종을 표와 초안으로 정리하고, 제출 전 오류까지 검토합니다." },
+    d4:{ n:"문서는 썼는데 검토가 필요해요", s:"AI 오류검토기", mods:["review"], mfr:"mfr_doc",
+         src:{ifu:"have", photo:"have", msds:"have", spec:"have"},
+         w:"작성한 별지 제7호 초안을 항목별로 검토해 손볼 곳만 짚어 드려요." },
+    d5:{ n:"이미 신고했는데 보완 나왔어요", s:"보완 대응 패키지", mods:["supp"], mfr:"mfr_doc",
+         src:{ifu:"have", photo:"have", msds:"have", spec:"have"},
+         w:"보완 요구서를 항목별로 쪼개 답변 초안과 추가 자료 목록을 만듭니다." }
+  };
+
+  /* ── state (per-key) ────────────────────────────────── */
+  var S = {
+    diag: (function(){ var d = get("diag",""); return DIAG[d] ? d : null; })(),
+    src: {}, file:{}, mfr: get("mfr","mfr_doc"),
+    mods: {}
+  };
+  SRC.forEach(function(s){
+    var v = get("src_" + s.id, "");
+    S.src[s.id] = (v === "have" || v === "need") ? v : (s.id === "ifu" || s.id === "photo" ? "have" : "need");
+    S.file[s.id] = get("file_" + s.id, "") || "";
+  });
+  MODULES.forEach(function(m){
+    S.mods[m.id] = get("mod_" + m.id, m.id === "dims" || m.id === "draft" || m.id === "review" || m.id === "guide" ? "1" : "0") === "1";
+  });
+  if(!MFR.some(function(m){ return m.id === S.mfr; })) S.mfr = "mfr_doc";
+
+  /* ── helpers ────────────────────────────────────────── */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function won(n){ return n.toLocaleString("ko-KR"); }
+  function pad2(n){ return n < 10 ? "0" + n : String(n); }
+
+  var toastEl = $("toast"), toastT = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove("on"); }, 2000);
+  }
+  function copy(text){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly","");
+        ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }catch(e){ return false; }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+  function download(name, text){
+    try{
+      var blob = new Blob(["\ufeff" + text], { type:"text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name; a.style.display = "none";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); if(a.parentNode) a.parentNode.removeChild(a); }, 1200);
+      return true;
+    }catch(e){ return false; }
+  }
+  function today(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate());
+  }
+
+  /* ── quote ──────────────────────────────────────────── */
+  function missing(){ return SRC.filter(function(s){ return S.src[s.id] === "need"; }); }
+  function mfrOf(id){ for(var i=0;i<MFR.length;i++){ if(MFR[i].id === id) return MFR[i]; } return MFR[1]; }
+
+  function quote(){
+    var lines = [], miss = missing();
+    if(S.mods.classify) lines.push({ l:"품목분류 · 등급 판정", s:"분류번호 · 판정 근거", a:30000 });
+    if(miss.length){
+      var m = mfrOf(S.mfr);
+      lines.push({ l:m.n, s: m.p === 0 ? "제조소 요청 " + miss.length + "종 · 직접 진행" : "자료 " + miss.length + "종 요청", a:m.p });
+    }
+    MODULES.forEach(function(m){
+      if(m.id === "classify") return;
+      if(S.mods[m.id]) lines.push({ l:m.n, s:m.d, a:m.p });
+    });
+    var supply = lines.reduce(function(t,l){ return t + l.a; }, 0);
+    var vat = Math.round(supply * 0.1);
+    return { lines:lines, miss:miss, supply:supply, vat:vat, total:supply + vat };
+  }
+
+  /* ── render: step bar ───────────────────────────────── */
+  var current = 1;
+  function goStep(n){
+    current = n;
+    [1,2,3].forEach(function(i){
+      $("step" + i).classList.toggle("on", i === n);
+      var b = document.querySelector('.stepbtn[data-go="' + i + '"]');
+      b.setAttribute("aria-current", i === n ? "true" : "false");
+      b.classList.toggle("done", i < n);
+    });
+    if(n === 3) paintPanes();
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".stepbtn"), function(b){
+    b.addEventListener("click", function(){ goStep(parseInt(b.getAttribute("data-go"), 10)); });
+  });
+
+  /* ── render: STEP 1 ─────────────────────────────────── */
+  var dgnWrap = $("dgns");
+  Object.keys(DIAG).forEach(function(id, i){
+    var d = DIAG[id];
+    var b = document.createElement("button");
+    b.className = "dgn"; b.type = "button"; b.setAttribute("data-diag", id);
+    b.setAttribute("aria-pressed", S.diag === id ? "true" : "false");
+    b.innerHTML = '<span class="dgn-n mono">' + pad2(i+1) + '</span>' +
+      '<span class="dgn-body"><span class="dgn-t">' + esc(d.n) + '</span><span class="dgn-s">' + esc(d.s) + '</span></span>' +
+      '<span class="dgn-go" aria-hidden="true">→</span>';
+    b.addEventListener("click", function(){ pickDiag(id); });
+    dgnWrap.appendChild(b);
+  });
+
+  function pickDiag(id){
+    var d = DIAG[id];
+    S.diag = id; put("diag", id);
+    SRC.forEach(function(s){ S.src[s.id] = d.src[s.id]; put("src_" + s.id, d.src[s.id]); });
+    S.mfr = d.mfr; put("mfr", d.mfr);
+    MODULES.forEach(function(m){
+      S.mods[m.id] = d.mods.indexOf(m.id) !== -1;
+      put("mod_" + m.id, S.mods[m.id] ? "1" : "0");
+    });
+    Array.prototype.forEach.call(dgnWrap.children, function(c){
+      c.setAttribute("aria-pressed", c.getAttribute("data-diag") === id ? "true" : "false");
+    });
+    paintDiag(); paintSources(); paintMfr(); paintMods(); paintQuote();
+    goStep(2);
+  }
+
+  /* ── render: diag banner ────────────────────────────── */
+  function paintDiag(){
+    var bar = $("diagbar");
+    if(!S.diag){ bar.hidden = true; return; }
+    var d = DIAG[S.diag], q = quote();
+    bar.hidden = false;
+    $("db-t").textContent = d.n;
+    $("db-w").textContent = d.w;
+    var re = $("db-re"); re.innerHTML = "";
+    d.mods.forEach(function(mid){
+      var m = null;
+      for(var i=0;i<MODULES.length;i++){ if(MODULES[i].id === mid) m = MODULES[i]; }
+      if(!m) return;
+      var sp = document.createElement("span"); sp.textContent = m.n; re.appendChild(sp);
+    });
+    var sp2 = document.createElement("span");
+    sp2.textContent = "예상 " + won(q.total) + "원 (VAT 포함)";
+    sp2.style.borderColor = "color-mix(in srgb, var(--accent) 35%, transparent)";
+    sp2.style.color = "var(--accent-ink)";
+    re.appendChild(sp2);
+  }
+
+  /* ── render: sources ────────────────────────────────── */
+  function paintSources(){
+    var wrap = $("srcs");
+    SRC.forEach(function(s, i){
+      var card = wrap.querySelector('[data-card="' + s.id + '"]');
+      if(!card){
+        card = document.createElement("div");
+        card.className = "src"; card.setAttribute("data-card", s.id);
+        wrap.appendChild(card);
+      }
+      var v = S.src[s.id];
+      card.className = "src " + v;
+      card.innerHTML =
+        '<div class="src-h">' +
+          '<span class="src-n mono">' + pad2(i+1) + '</span>' +
+          '<div class="src-t"><div class="n">' + esc(s.n) + '</div><div class="d">' + esc(s.d) + '</div></div>' +
+        '</div>' +
+        '<div class="seg" role="group" aria-label="' + esc(s.n) + ' 보유 여부">' +
+          '<button class="segbtn" type="button" data-val="have" aria-pressed="' + (v === "have") + '">보유 · 첨부</button>' +
+          '<button class="segbtn" type="button" data-val="need" aria-pressed="' + (v === "need") + '">없음 · 요청</button>' +
+        '</div>' +
+        '<div class="src-b"></div>';
+      card.querySelectorAll(".segbtn").forEach(function(btn){
+        btn.addEventListener("click", function(){ setSrc(s.id, btn.getAttribute("data-val")); });
+      });
+      var b = card.querySelector(".src-b");
+      if(v === "have"){
+        if(S.file[s.id]){
+          b.innerHTML = '<div class="att"><span class="attname">첨부됨 · <span class="fn">' + esc(S.file[s.id]) + '</span></span>' +
+            '<button class="xbtn" type="button" aria-label="첨부 해제">✕</button></div>' +
+            '<div class="attnote">' + esc(s.d) + ' 항목을 이 파일에서 추출합니다.</div>';
+          b.querySelector(".xbtn").addEventListener("click", function(){ S.file[s.id] = ""; put("file_" + s.id, ""); paintSources(); });
+        }else{
+          b.innerHTML = '<label class="attbtn" for="f-' + s.id + '">' +
+              '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 10.6V2.6M4.9 5.7L8 2.6l3.1 3.1M2.8 11.4v2h10.4v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+              '파일 첨부</label>' +
+            '<input class="sr" type="file" id="f-' + s.id + '"' + (s.id === "photo" ? ' accept="image/*"' : "") + '>' +
+            '<div class="attnote">' + (s.id === "photo" ? '실물만 있으면 휴대폰으로 바로 촬영해 첨부하세요.' : esc(s.d) + ' 항목을 추출합니다.') + '</div>';
+          b.querySelector("input[type=file]").addEventListener("change", function(e){
+            var f = e.target.files && e.target.files[0];
+            if(!f) return;
+            S.file[s.id] = f.name; put("file_" + s.id, f.name);
+            paintSources(); toast("첨부됨 · " + f.name);
+          });
+        }
+      }else{
+        b.innerHTML = '<div class="attnote req">제조소 요청 목록에 자동으로 들어갑니다 → 영문 요청서에 반영</div>';
+      }
+    });
+  }
+  function setSrc(id, val){
+    S.src[id] = val; put("src_" + id, val);
+    paintSources(); paintQuote(); paintDiag();
+  }
+
+  /* ── render: mfr ────────────────────────────────────── */
+  function paintMfr(){
+    var wrap = $("mfrs");
+    wrap.innerHTML = "";
+    MFR.forEach(function(m){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "mfr";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", S.mfr === m.id ? "true" : "false");
+      b.innerHTML = '<span class="dot" aria-hidden="true"></span>' +
+        '<span class="mt"><span class="n">' + esc(m.n) + '</span><span class="d">' + esc(m.d) + '</span></span>' +
+        '<span class="mp">' + (m.p === 0 ? "0원" : won(m.p) + "원") + '</span>';
+      b.addEventListener("click", function(){
+        S.mfr = m.id; put("mfr", m.id); paintMfr(); paintQuote();
+      });
+      wrap.appendChild(b);
+    });
+    if(!missing().length){
+      var note = document.createElement("div");
+      note.className = "attnote";
+      note.style.padding = "2px 2px 0";
+      note.textContent = "자료 4종을 모두 보유하고 있어 이 항목은 견적에 포함되지 않아요.";
+      wrap.appendChild(note);
+    }
+  }
+
+  /* ── render: modules ────────────────────────────────── */
+  function paintMods(){
+    var wrap = $("mods");
+    wrap.innerHTML = "";
+    MODULES.forEach(function(m){
+      var d = (S.diag && DIAG[S.diag].mods.indexOf(m.id) !== -1);
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "mod";
+      b.setAttribute("role", "checkbox");
+      b.setAttribute("aria-checked", S.mods[m.id] ? "true" : "false");
+      b.innerHTML = '<span class="box" aria-hidden="true">✓</span>' +
+        '<span class="mt"><span class="n">' + esc(m.n) + (d ? '<span class="tag">추천</span>' : '') + '</span>' +
+        '<span class="d">' + esc(m.d) + '</span></span>' +
+        '<span class="mp">' + won(m.p) + '원</span>';
+      b.addEventListener("click", function(){
+        S.mods[m.id] = !S.mods[m.id];
+        put("mod_" + m.id, S.mods[m.id] ? "1" : "0");
+        paintMods(); paintQuote(); paintDiag();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ── render: quote ──────────────────────────────────── */
+  function paintQuote(){
+    var q = quote(), box = $("qlines");
+    box.innerHTML = "";
+    if(!q.lines.length){
+      box.innerHTML = '<div class="qempty">선택한 모듈이 없습니다. 아래에서 필요한 항목을 골라 주세요.</div>';
+    }else{
+      q.lines.forEach(function(l){
+        var r = document.createElement("div");
+        r.className = "qrow" + (l.a === 0 ? " zero" : "");
+        r.innerHTML = '<span class="ql">' + esc(l.l) + '<span class="sub">' + esc(l.s) + '</span></span>' +
+          '<span class="qa">' + (l.a === 0 ? "0원" : won(l.a) + "원") + '</span>';
+        box.appendChild(r);
+      });
+    }
+    if(!q.miss.length){
+      var n = document.createElement("div");
+      n.className = "qempty";
+      n.textContent = "자료 4종을 모두 보유 — 제조소 요청 비용은 빠집니다.";
+      box.appendChild(n);
+    }
+    $("q-supply").textContent = won(q.supply) + "원";
+    $("q-vat").textContent = won(q.vat) + "원";
+    $("q-total").innerHTML = won(q.total) + "<small>원</small>";
+  }
+
+  /* ── quote / email text ─────────────────────────────── */
+  function quoteText(){
+    var q = quote();
+    var out = [];
+    out.push("1등급 신고머신 · 예상 견적서 (시안)");
+    out.push("일자: " + today());
+    out.push("품목: 수동식 외과용 기구 (Model A / B) · 1등급 · 신고");
+    if(S.diag) out.push("진단: " + DIAG[S.diag].n);
+    out.push("");
+    out.push("[선택 항목]");
+    if(!q.lines.length) out.push("- 없음");
+    q.lines.forEach(function(l){ out.push("- " + l.l + " : " + won(l.a) + "원"); });
+    out.push("");
+    out.push("공급가액 : " + won(q.supply) + "원");
+    out.push("부가세(10%) : " + won(q.vat) + "원");
+    out.push("합계 : " + won(q.total) + "원");
+    out.push("");
+    out.push("※ 정부 수수료 85,000원과 등록면허세는 별도입니다.");
+    out.push("※ 본 견적은 시안용 예시이며 실제 청약이 아닙니다.");
+    out.push("※ 1~9단계는 고객 자가작성 도구이며, 제출 대행은 제휴 행정사를 통해 진행됩니다.");
+    return out.join("\n");
+  }
+
+  function mailText(){
+    var miss = missing(), items = [];
+    miss.forEach(function(s, i){
+      items.push((i+1) + ". " + EN[s.id].t);
+      items.push("   " + EN[s.id].b);
+    });
+    var L = [];
+    L.push("To: Regulatory Affairs / [Manufacturer name]");
+    L.push("Subject: Request for Technical Documentation — Class 1 Medical Device Import Notification (Korea) — Manual Surgical Instrument (Model A / Model B)");
+    L.push("");
+    L.push("Dear Regulatory Affairs Team,");
+    L.push("");
+    L.push("We are preparing a Class 1 medical device notification (품목신고) to the Ministry of Food and Drug Safety (MFDS) of the Republic of Korea for the products below. To complete the notification file, we would appreciate the following documentation.");
+    L.push("");
+    L.push("Product: Manual Surgical Instrument (Model A / Model B)");
+    L.push("Manufacturer: [Manufacturer name, country]");
+    L.push("Intended use: [one sentence from the IFU]");
+    L.push("Korean importer license no.: [license no.]");
+    L.push("");
+    if(items.length){
+      L.push("Documents requested:");
+      L.push(items.join("\n"));
+      L.push("");
+      L.push("Editable files (Word or Excel) are preferred where available. Could you send these within 10 business days? If any item is not applicable to this product, a short written confirmation is enough for our file.");
+    }else{
+      L.push("We already hold the four core documents (IFU, product photographs, material information and specifications). We would only like to confirm that the versions we hold are the current revisions, and that the component list and material grades in them are still valid for Model A and Model B.");
+    }
+    L.push("");
+    L.push("Thank you for your support.");
+    L.push("");
+    L.push("Best regards,");
+    L.push("[Name] / [Company]");
+    L.push("[Phone] / [Email]");
+    return L.join("\n");
+  }
+
+  function dimsText(){
+    var t = [];
+    t.push("치수 · 원재료 정리표 (시안)");
+    t.push("품목: 수동식 외과용 기구 (Model A / B)");
+    t.push("");
+    t.push("[구성품]");
+    t.push("No.\t구성품\t재질\t규격\t인체 접촉");
+    t.push("1\t본체 (Blade)\tSUS 304\t145.0 mm\t직접·일시");
+    t.push("2\t손잡이 (Handle)\tABS\tØ 12.5 mm\t직접·지속");
+    t.push("3\t보호캡 (Cap)\tSilicone\tØ 14.0 mm\t간접");
+    t.push("");
+    t.push("[모델별 치수]");
+    t.push("항목\tModel A\tModel B");
+    t.push("전체 길이\t145.0 mm\t168.0 mm");
+    t.push("본체 길이\t62.0 mm\t74.0 mm");
+    t.push("손잡이 지름\t12.5 mm\t14.0 mm");
+    t.push("중량\t38 g\t46 g");
+    t.push("포장 단위\t1 ea / box\t1 ea / box");
+    return t.join("\n");
+  }
+
+  function draftText(){
+    var L = [];
+    L.push("별지 제7호 의료기기 품목신고서 — 초안 (시안)");
+    L.push("작성일: " + today());
+    L.push("※ 실제 신고 전 식약처 서식 원본으로 옮겨 적으세요.");
+    L.push("");
+    L.push("1. 품목명: 수동식 외과용 기구 / Manual Surgical Instrument");
+    L.push("2. 분류번호: A61010.01 (예시) / 등급: 1등급");
+    L.push("3. 등급 판정 근거: 전동 장치가 없고 체내 삽입을 목적으로 하지 않는 수동 기구");
+    L.push("4. 제조원: OEM Surgical Co., Ltd., Germany");
+    L.push("5. 수입업 허가번호 / 품질책임자: [허가증 기준 기입]");
+    L.push("6. 사용목적: 수술 부위의 절개 및 조작 (1등급 범위 문구로 수정 필요)");
+    L.push("7. 사용방법: IFU 3장 절차 요약");
+    L.push("8. 사용 시 주의사항: 1회용 · 재사용 금지 · 멸균 상태 확인");
+    L.push("9. 포장단위 / 저장방법 / 사용기한: 1 ea/box · 상온(1~30 ℃) · 제조일로부터 5년");
+    L.push("");
+    L.push("[검토 결과] 적합 3 · 확인필요 4 · 수정필요 2");
+    L.push("- 수정필요: 수입업 허가번호 미입력 / 사용목적의 '진단' 표현");
+    L.push("- 확인필요: 등급 판정 근거 보강, 제조원 주소 대조, 주의사항 문구, 첨부서류 목록");
+    L.push("");
+    L.push("[전자민원] https://emedi.mfds.go.kr · 수수료 85,000원 별도");
+    return L.join("\n");
+  }
+
+  /* ── render: step 3 panes ───────────────────────────── */
+  function paintPanes(){
+    var miss = missing();
+    $("mail-body").textContent = mailText();
+    $("mail-ttl").textContent = miss.length ? "영문 자료요청서 · 요청 " + miss.length + "종" : "영문 자료요청서 · 요청 없음";
+    $("mail-meta").textContent = miss.length ? "REQUEST " + miss.length + " / 4" : "HOLD";
+    var att = $("draft-attach");
+    if(att){
+      att.textContent = miss.length ? "미첨부 " + miss.length + "종 (" + miss.map(function(s){ return s.n.split(" ")[0]; }).join(", ") + ")" : "4종 모두 보유";
+      $("draft-attach-note").textContent = miss.length
+        ? "제조소 회신 후 보완 첨부가 필요합니다. 요청서는 1번 탭에 있습니다."
+        : "보유 자료 4종으로 첨부 목록을 채울 수 있습니다.";
+    }
+  }
+
+  /* ── events ─────────────────────────────────────────── */
+  $("db-again").addEventListener("click", function(){ goStep(1); });
+  $("go3").addEventListener("click", function(){ goStep(3); });
+  $("q-save").addEventListener("click", function(){
+    if(download("견적서_1등급신고머신_" + today().replace(/-/g, "") + ".txt", quoteText())) toast("견적서를 저장했어요");
+    else toast("저장에 실패했어요");
+  });
+  $("mail-copy").addEventListener("click", function(){
+    var btn = this, t0 = btn.textContent;
+    copy(mailText()).then(function(ok){
+      if(ok){ btn.textContent = "복사됨 ✓"; toast("이메일을 복사했어요 · 메일에 붙여넣기"); }
+      else toast("복사가 안 됐어요 · 길게 눌러 선택해 주세요");
+      setTimeout(function(){ btn.textContent = t0; }, 1700);
+    });
+  });
+  $("mail-dl").addEventListener("click", function(){
+    if(download("자료요청서_ManualSurgicalInstrument_" + today().replace(/-/g, "") + ".txt", mailText())) toast(".txt로 저장했어요");
+  });
+  $("dims-copy").addEventListener("click", function(){
+    var btn = this, t0 = btn.textContent;
+    copy(dimsText()).then(function(ok){
+      if(ok){ btn.textContent = "복사됨 ✓"; toast("표를 복사했어요"); }
+      else toast("복사가 안 됐어요");
+      setTimeout(function(){ btn.textContent = t0; }, 1700);
+    });
+  });
+  $("dims-dl").addEventListener("click", function(){
+    if(download("치수_원재료_정리표_" + today().replace(/-/g, "") + ".txt", dimsText())) toast(".txt로 저장했어요");
+  });
+  $("draft-dl").addEventListener("click", function(){
+    if(download("별지제7호_초안_" + today().replace(/-/g, "") + ".txt", draftText())) toast("초안을 내보냈어요");
+  });
+  $("recheck").addEventListener("click", function(){
+    var stamps = document.querySelectorAll("#dlist .stamp");
+    stamps.forEach(function(s){ s.classList.remove("in"); });
+    void document.body.offsetWidth;
+    stamps.forEach(function(s, i){ setTimeout(function(){ s.classList.add("in"); }, i * 60); });
+    toast("9개 항목 검토 완료 · 수정필요 2건");
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+    t.addEventListener("click", function(){
+      var n = t.getAttribute("data-tab");
+      document.querySelectorAll(".tab").forEach(function(x){ x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      document.querySelectorAll(".pane").forEach(function(p){ p.classList.toggle("on", p.id === "pane-" + n); });
+    });
+  });
+
+  /* ── boot ───────────────────────────────────────────── */
+  paintDiag(); paintSources(); paintMfr(); paintMods(); paintQuote(); paintPanes();
+  if(S.diag){
+    Array.prototype.forEach.call(dgnWrap.children, function(c){
+      c.setAttribute("aria-pressed", c.getAttribute("data-diag") === S.diag ? "true" : "false");
+    });
+  }
+})();
+</script>
+</body>
+</html>
